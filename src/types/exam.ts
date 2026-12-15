@@ -89,6 +89,22 @@ export interface PdfDocumentRecord {
   uploadedAt: number;
 }
 
+export interface QuestionSlice {
+  questionNo: number;
+  pageNumber: number;
+  yStart: number;
+  yEnd: number;
+}
+
+export interface QuestionIndexRecord {
+  id: string;
+  year: string;
+  subject: 'A-1' | 'A-2';
+  docUploadedAt: number;
+  slices: QuestionSlice[];
+  updatedAt: number;
+}
+
 export interface AnswerKeyRecord {
   id: string;
   year: string;

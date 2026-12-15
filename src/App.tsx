@@ -1,17 +1,25 @@
 import React, { useState } from 'react';
-import { BookOpen, History, Library } from 'lucide-react';
+import { BookOpen, History, Library, Zap } from 'lucide-react';
 import type { SubjectCode } from './types/exam';
 import { LibraryView } from './components/LibraryView';
+import { DojoView } from './components/DojoView';
 import { PracticeWorkspace } from './components/PracticeWorkspace';
 import { HistorySettingsView } from './components/HistorySettingsView';
 
-type AppTab = 'library' | 'practice' | 'history';
+type AppTab = 'library' | 'dojo' | 'practice' | 'history';
 
 interface ActivePractice {
   year: string;
   subject: SubjectCode;
   sessionId?: string;
 }
+
+const NAV_ITEMS = [
+  ['library', 'ライブラリ', Library],
+  ['dojo', '道場', Zap],
+  ['practice', '演習', BookOpen],
+  ['history', '履歴・設定', History],
+] as const;
 
 export const App: React.FC = () => {
   const [tab, setTab] = useState<AppTab>('library');
@@ -39,13 +47,7 @@ export const App: React.FC = () => {
         </div>
 
         <div className="flex items-center gap-1">
-          {(
-            [
-              ['library', 'ライブラリ', Library],
-              ['practice', '演習', BookOpen],
-              ['history', '履歴・設定', History],
-            ] as const
-          ).map(([id, label, Icon]) => (
+          {NAV_ITEMS.map(([id, label, Icon]) => (
             <button
               key={id}
               type="button"
@@ -70,6 +72,12 @@ export const App: React.FC = () => {
           </div>
         )}
 
+        {tab === 'dojo' && (
+          <div className="h-full overflow-y-auto px-3 sm:px-6 py-3 sm:py-5 max-w-3xl mx-auto">
+            <DojoView />
+          </div>
+        )}
+
         {tab === 'practice' && (
           <PracticeWorkspace
             year={activePractice.year}
@@ -90,14 +98,8 @@ export const App: React.FC = () => {
         )}
       </main>
 
-      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 border-t border-[#262b36] bg-[#14171f]/95 backdrop-blur-md grid grid-cols-3">
-        {(
-          [
-            ['library', 'ライブラリ', Library],
-            ['practice', '演習', BookOpen],
-            ['history', '履歴・設定', History],
-          ] as const
-        ).map(([id, label, Icon]) => {
+      <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 h-14 border-t border-[#262b36] bg-[#14171f]/95 backdrop-blur-md grid grid-cols-4">
+        {NAV_ITEMS.map(([id, label, Icon]) => {
           const active = tab === id;
           return (
             <button

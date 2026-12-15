@@ -6,6 +6,7 @@ import {
   type DocKind,
   type PdfDocumentRecord,
   type PracticeSessionRecord,
+  type QuestionIndexRecord,
   type SubjectCode,
   type SyncExportPayload,
   makeAnswerKeyId,
@@ -17,6 +18,7 @@ class AuStudioDatabase extends Dexie {
   answerKeys!: EntityTable<AnswerKeyRecord, 'id'>;
   sessions!: EntityTable<PracticeSessionRecord, 'id'>;
   settings!: EntityTable<AppSettings, 'id'>;
+  questionIndexes!: EntityTable<QuestionIndexRecord, 'id'>;
 
   constructor() {
     super('au-studio-db');
@@ -25,6 +27,13 @@ class AuStudioDatabase extends Dexie {
       answerKeys: 'id, year, subject, updatedAt',
       sessions: 'id, year, subject, [year+subject], updatedAt, completedAt',
       settings: 'id',
+    });
+    this.version(2).stores({
+      documents: 'id, year, subject, kind, [year+subject], uploadedAt',
+      answerKeys: 'id, year, subject, updatedAt',
+      sessions: 'id, year, subject, [year+subject], updatedAt, completedAt',
+      settings: 'id',
+      questionIndexes: 'id, year, subject, updatedAt',
     });
   }
 }
@@ -180,7 +189,7 @@ export async function importSyncData(payload: SyncExportPayload): Promise<{
 
 export async function clearPdfCache(): Promise<number> {
   const count = await db.documents.count();
-  await db.documents.clear();
+  await Promise.all([db.documents.clear(), db.questionIndexes.clear()]);
   return count;
 }
 
